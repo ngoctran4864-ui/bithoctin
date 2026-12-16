@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script>
+/* Cầu nối: trang chạy trên GitHub Pages, máy chủ vẫn là Google Apps Script của cô (kết quả lưu vào Google Sheets như cũ). */
+(function(){
+  var API = 'https://script.google.com/macros/s/AKfycbx3MS-yBT3PHJGYS3aBYBSy0goyfgB-oaadRBkBGIOY0X-2srYSpRISUR4P5oNOe3CHyw/exec';
+  function call(fn, args, ok, fail){
+    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:fn, args:args})})
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if(r && r.ok){ if(ok) ok(r.v); } else if(fail) fail(new Error((r && r.e) || 'Lỗi máy chủ')); })
+      .catch(function(e){ if(fail) fail(e); });
+  }
+  function runner(ok, fail){
+    return new Proxy({}, {get:function(_, k){
+      if(k === 'withSuccessHandler') return function(f){ return runner(f, fail); };
+      if(k === 'withFailureHandler') return function(f){ return runner(ok, f); };
+      if(k === 'withUserObject') return function(){ return runner(ok, fail); };
+      return function(){ call(k, Array.prototype.slice.call(arguments), ok, fail); };
+    }});
+  }
+  window.google = window.google || {};
+  window.google.script = {run: runner(null, null)};
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chấm thực hành – Bít Học Tin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6FC;--panel:#fff;--ink:#1D2452;--soft:#5B6A93;--line:#D6E0F5;--pri:#5B3FD0;--ok:#1E9E5A;--okbg:#DFF6E8;--warn:#C46A00;--warnbg:#FFF0D6;--bad:#C9302C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Segoe UI",Arial,sans-serif;font-size:17px}
+button,input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.top h1{font-size:21px;margin:0 8px 0 0;white-space:nowrap}
+.top label{font-size:14px;opacity:.85;display:flex;align-items:center;gap:6px}
+.top input,.top select{color:var(--ink);border:0;border-radius:9px;padding:4px 8px;font-size:16px}
+.top #dot{width:250px}
+.top .sp{flex:1}
+.tb{border:0;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;background:#fff;color:var(--ink);font-size:15px;white-space:nowrap}
+.tb.alt{background:rgba(255,255,255,.14);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+.classes{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.krow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.krow b{width:62px;font-size:15px;color:var(--soft)}
+.cbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:3px 12px;cursor:pointer;font-weight:700;font-size:16px;line-height:1.3;text-align:center}
+.cbtn small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+.cbtn.on{border-color:var(--pri);background:var(--pri);color:#fff}.cbtn.on small{color:#E6E0FF}
+.cbtn.done:not(.on){border-color:var(--ok);background:var(--okbg)}
+.head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:6px 2px 8px}
+.head h2{margin:0;font-size:24px}
+.head .st{color:var(--soft);font-size:16px}
+.head .st b{color:var(--ink)}
+.list{background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:40px minmax(160px,1fr) 76px auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.cur{background:#F2EEFF}
+.row .n{color:var(--soft);text-align:right;font-weight:700}
+.row .nm{font-weight:700;font-size:18px;line-height:1.2}
+.row .nm small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+.sc{width:76px;text-align:center;font-size:22px;font-weight:800;border:2px solid var(--line);border-radius:10px;padding:2px 4px}
+.sc.has{border-color:var(--ok);background:var(--okbg)}
+.sc.abs{border-color:var(--warn);background:var(--warnbg);font-size:16px}
+.sc.err{border-color:var(--bad)}
+.ch{display:flex;flex-wrap:wrap;gap:4px}
+.ch button{min-width:38px;height:36px;border:2px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font-weight:800;font-size:17px;padding:0 6px}
+.ch button:hover{border-color:var(--pri)}
+.ch button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.ch .half{color:var(--pri)}
+.ch .v{color:var(--warn)}
+.ch .x{color:var(--soft);font-weight:600}
+.sv{font-size:13px;color:var(--soft);min-height:14px}
+.hint{color:var(--soft);font-size:14px;margin:8px 2px}
+.ov{position:fixed;inset:0;background:rgba(15,20,50,.55);display:flex;align-items:center;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.card{background:#fff;border-radius:18px;padding:22px;width:min(380px,92vw);text-align:center}
+.card h2{margin:0 0 6px}
+.card input{width:100%;font-size:28px;text-align:center;letter-spacing:8px;border:2px solid var(--line);border-radius:12px;padding:6px;margin:10px 0}
+.card .btn{border:0;border-radius:12px;background:var(--pri);color:#fff;font-weight:800;padding:10px 22px;cursor:pointer;font-size:18px}
+.msg{min-height:22px;color:var(--bad);font-size:15px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
+#print{display:none}
+@media (max-width:700px){
+  .row{grid-template-columns:30px 1fr 70px;}
+  .row .ch{grid-column:1/-1}
+  .top #dot{width:100%}
+}
+@media print{
+  body{background:#fff;color:#000;font-family:"Times New Roman",serif;font-size:13pt}
+  .top,.wrap,#toast,.ov{display:none!important}
+  #print{display:block}
+  .pg{page-break-after:always}
+  .pg:last-child{page-break-after:auto}
+  .pg h3{text-align:center;margin:0 0 2px;font-size:15pt}
+  .pg p{text-align:center;margin:0 0 10px}
+  .pg table{width:100%;border-collapse:collapse}
+  .pg th,.pg td{border:1px solid #000;padding:3px 6px}
+  .pg td.c,.pg th.c{text-align:center}
+  .pg .sig{display:flex;justify-content:space-between;margin-top:18px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>📝 Chấm thực hành</h1>
+  <label>Đợt <input id="dot" list="dots" autocomplete="off"><datalist id="dots"></datalist></label>
+  <label>Thang điểm <select id="max"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>10</option></select></label>
+  <span class="sp"></span>
+  <button class="tb alt" id="bSheet">📊 Mở bảng điểm</button>
+  <button class="tb alt" id="bPrintAll">🖨 In 18 lớp</button>
+  <button class="tb" id="bPrint">🖨 In lớp này</button>
+</div>
+<div class="wrap">
+  <div class="classes" id="classes"></div>
+  <div class="head" id="head"></div>
+  <div class="list" id="list"></div>
+  <p class="hint">⌨️ Trên máy tính: gõ điểm vào ô rồi nhấn <b>Enter</b> là lưu và chuyển xuống em tiếp theo (gõ <b>v</b> = vắng, xoá trống = bỏ điểm). Trên điện thoại: bấm số; bấm <b>+½</b> để cộng thêm nửa điểm. Mỗi điểm tự lưu vào Google Sheets (trang tính <b>ChamThucHanh</b>).</p>
+</div>
+<div id="print"></div>
+<div class="ov" id="ovPin"><div class="card">
+  <h2>🔒 Chấm thực hành</h2><p style="margin:0;color:var(--soft)">Nhập mã PIN giáo viên</p>
+  <input type="password" id="pin" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Mã PIN">
+  <div class="msg" id="pinMsg"></div>
+  <button class="btn" id="pinOk">Mở khoá</button>
+</div></div>
+<div id="toast" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const run = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+const fmt = v => v === '' || v == null ? '' : v === 'V' ? 'Vắng' : String(v).replace('.', ',');
+const store = {get(k, d){ try{ const v = localStorage.getItem('cd_' + k); return v == null ? d : v; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('cd_' + k, v); }catch(e){} }};
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+
+let TOKEN = '', LISTS = {}, G = {}, CUR = '', DOT = '', MAX = 10, Q = Promise.resolve();
+const DEFAULT_DOT = 'Thực hành cuối học kì I (2026-2027)';
+
+/* ---------- Mã PIN ---------- */
+async function unlock(){
+  const p = $('pin').value.trim(); if(!p) return;
+  $('pinOk').disabled = true; $('pinMsg').textContent = '⏳ Đang kiểm tra…';
+  try{
+    const r = await run('verifyTeacherPin', p);
+    if(!r || !r.ok){ $('pinMsg').textContent = (r && r.message) || 'Mã PIN chưa đúng.'; return; }
+    TOKEN = r.token; try{ sessionStorage.setItem('cd_tk', TOKEN); }catch(e){}
+    $('ovPin').hidden = true; await start();
+  }catch(e){ $('pinMsg').textContent = 'Không kết nối được máy chủ, cô thử lại nhé.'; }
+  finally{ $('pinOk').disabled = false; }
+}
+function authFail(e){
+  if(/PHIEN_HET_HAN/.test(String(e && e.message))){ TOKEN = ''; try{ sessionStorage.removeItem('cd_tk'); }catch(x){} $('pin').value = ''; $('pinMsg').textContent = 'Phiên đã hết hạn, cô nhập lại mã PIN nhé.'; $('ovPin').hidden = false; return true; }
+  return false;
+}
+$('pinOk').onclick = unlock;
+$('pin').addEventListener('keydown', e => { if(e.key === 'Enter') unlock(); });
+
+/* ---------- Tải dữ liệu ---------- */
+async function start(){
+  DOT = store.get('dot', DEFAULT_DOT); MAX = Number(store.get('max', '10')) || 10;
+  $('dot').value = DOT; $('max').value = String(MAX);
+  try{
+    LISTS = await run('getClassLists', TOKEN);
+    await loadGrades();
+  }catch(e){ if(!authFail(e)) toast('⚠️ Chưa tải được danh sách, cô tải lại trang nhé.'); }
+}
+async function loadGrades(){
+  const r = await run('gradeGet', TOKEN, DOT);
+  G = r.grades || {};
+  $('dots').innerHTML = [DEFAULT_DOT].concat(r.dots || []).filter((d, i, a) => a.indexOf(d) === i).map(d => `<option value="${esc(d)}">`).join('');
+  const cls = Object.keys(LISTS).sort((a, b) => a.localeCompare(b, 'vi', {numeric:true}));
+  if(!CUR || !LISTS[CUR]) CUR = store.get('cls', cls[0] || '');
+  if(!LISTS[CUR]) CUR = cls[0] || '';
+  drawClasses(); drawList();
+}
+function sortedClasses(){ return Object.keys(LISTS).sort((a, b) => a.localeCompare(b, 'vi', {numeric:true})); }
+function done(lop){ const g = G[lop] || {}; return (LISTS[lop] || []).filter(n => g[n] && g[n][0] !== '').length; }
+function drawClasses(){
+  const by = {};
+  sortedClasses().forEach(l => (by[l[0]] = by[l[0]] || []).push(l));
+  $('classes').innerHTML = Object.keys(by).map(k => `<div class="krow"><b>Khối ${esc(k)}</b>${by[k].map(l => {
+    const n = (LISTS[l] || []).length, d = done(l);
+    return `<button class="cbtn ${l === CUR ? 'on' : ''} ${n && d === n ? 'done' : ''}" data-l="${esc(l)}">${esc(l)}<small>${d}/${n}</small></button>`;
+  }).join('')}</div>`).join('');
+  $('classes').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { CUR = b.dataset.l; store.set('cls', CUR); drawClasses(); drawList(); window.scrollTo(0, 0); });
+}
+function head(){
+  const names = LISTS[CUR] || [], g = G[CUR] || {};
+  const vals = names.map(n => g[n] && g[n][0]).filter(v => v !== undefined && v !== '' && v !== 'V').map(Number);
+  const abs = names.filter(n => g[n] && g[n][0] === 'V').length;
+  const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2).replace('.', ',') : '–';
+  $('head').innerHTML = `<h2>Lớp ${esc(CUR)}</h2><span class="st">Đã chấm <b>${done(CUR)}/${names.length}</b> em · Vắng <b>${abs}</b> · Điểm TB <b>${avg}</b></span>`;
+}
+function chips(v){
+  let h = '';
+  for(let i = 0; i <= MAX; i++) h += `<button data-v="${i}" class="${String(v) === String(i) ? 'on' : ''}">${i}</button>`;
+  return h + `<button class="half" data-h="1" title="Cộng thêm nửa điểm">+½</button><button class="v ${v === 'V' ? 'on' : ''}" data-v="V">Vắng</button><button class="x" data-v="" title="Xoá điểm">✕</button>`;
+}
+function drawList(){
+  head();
+  const names = LISTS[CUR] || [], g = G[CUR] || {};
+  if(!names.length){ $('list').innerHTML = '<p class="hint" style="padding:12px">Lớp này chưa có danh sách học sinh.</p>'; return; }
+  $('list').innerHTML = names.map((n, i) => {
+    const v = g[n] ? g[n][0] : '';
+    return `<div class="row" data-i="${i}"><span class="n">${i + 1}</span><span class="nm">${esc(n)}<small class="sv" id="sv${i}"></small></span>
+      <input class="sc ${v === 'V' ? 'abs' : v !== '' ? 'has' : ''}" id="sc${i}" value="${esc(fmt(v))}" inputmode="decimal" autocomplete="off" aria-label="Điểm của ${esc(n)}">
+      <span class="ch">${chips(v)}</span></div>`;
+  }).join('');
+  $('list').querySelectorAll('.row').forEach(row => {
+    const i = +row.dataset.i, inp = row.querySelector('.sc');
+    row.querySelectorAll('.ch button').forEach(b => b.onclick = () => {
+      if(b.dataset.h){ const cur = (G[CUR] || {})[names[i]]; const base = cur && cur[0] !== '' && cur[0] !== 'V' ? Number(cur[0]) : 0; return setScore(i, Math.min(MAX, base + .5)); }
+      setScore(i, b.dataset.v);
+    });
+    inp.addEventListener('focus', () => { inp.select(); mark(i); });
+    inp.addEventListener('keydown', e => {
+      if(e.key !== 'Enter' && e.key !== 'Tab') return;
+      e.preventDefault();
+      const t = inp.value.trim().toLowerCase();
+      const v = t === '' ? '' : (t === 'v' || t === 'vắng') ? 'V' : t.replace(',', '.');
+      if(v !== '' && v !== 'V' && !(Number(v) >= 0 && Number(v) <= MAX)){ inp.classList.add('err'); toast(`Điểm phải từ 0 đến ${MAX}`); return; }
+      setScore(i, v);
+      const nx = $('sc' + (i + (e.shiftKey ? -1 : 1))); if(nx) nx.focus();
+    });
+  });
+}
+function mark(i){ $('list').querySelectorAll('.row').forEach(r => r.classList.toggle('cur', +r.dataset.i === i)); }
+
+/* ---------- Lưu điểm (xếp hàng gửi lần lượt, lỗi mạng thì thử lại) ---------- */
+function setScore(i, v){
+  const lop = CUR, names = LISTS[lop], name = names[i];
+  v = v === '' || v === 'V' ? v : String(Math.round(Number(v) * 100) / 100);
+  (G[lop] = G[lop] || {})[name] = [v, ''];
+  const inp = $('sc' + i);
+  if(inp){ inp.value = fmt(v); inp.className = 'sc ' + (v === 'V' ? 'abs' : v !== '' ? 'has' : ''); }
+  const row = inp && inp.closest('.row');
+  if(row) row.querySelectorAll('.ch button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  mark(i); head(); drawClasses();
+  const sv = () => $('sv' + i) && lop === CUR ? $('sv' + i) : null;
+  if(sv()) sv().textContent = '⏳ đang lưu…';
+  const dot = DOT;
+  Q = Q.then(async () => {
+    for(let k = 0; k < 3; k++){
+      try{ await run('gradeSave', TOKEN, dot, lop, i + 1, name, v, ''); if(sv() && dot === DOT) sv().textContent = '✓ đã lưu'; return; }
+      catch(e){ if(authFail(e)) break; await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+    }
+    if(sv()) sv().textContent = '⚠️ chưa lưu được – bấm lại điểm';
+    toast(`⚠️ Chưa lưu được điểm của ${name}`);
+  });
+}
+
+/* ---------- Đợt, thang điểm ---------- */
+$('dot').addEventListener('change', async () => {
+  DOT = $('dot').value.trim() || DEFAULT_DOT; $('dot').value = DOT; store.set('dot', DOT);
+  try{ await loadGrades(); toast('Đã chuyển sang đợt: ' + DOT); }catch(e){ authFail(e); }
+});
+$('max').addEventListener('change', () => { MAX = Number($('max').value) || 10; store.set('max', MAX); drawList(); });
+$('bSheet').onclick = async () => { try{ window.open(await run('gradeSheetUrl', TOKEN), '_blank'); }catch(e){ authFail(e); } };
+
+/* ---------- In danh sách ---------- */
+function page(lop){
+  const g = G[lop] || {}, names = LISTS[lop] || [];
+  return `<div class="pg"><h3>DANH SÁCH HỌC SINH KIỂM TRA THỰC HÀNH – MÔN TIN HỌC</h3>
+    <p>Lớp: <b>${esc(lop)}</b> &nbsp;·&nbsp; ${esc(DOT)} &nbsp;·&nbsp; Thang điểm: ${MAX}</p>
+    <table><thead><tr><th class="c" style="width:42px">STT</th><th>Họ và tên</th><th class="c" style="width:90px">Điểm</th><th style="width:200px">Ghi chú</th></tr></thead>
+    <tbody>${names.map((n, i) => { const v = g[n] ? g[n][0] : ''; return `<tr><td class="c">${i + 1}</td><td>${esc(n)}</td><td class="c">${esc(fmt(v))}</td><td></td></tr>`; }).join('')}</tbody></table>
+    <div class="sig"><div style="width:45%"></div><div style="width:45%"><b>Giáo viên chấm</b><br><i>(Kí, ghi rõ họ tên)</i></div></div></div>`;
+}
+function printPages(list){ $('print').innerHTML = list.map(page).join(''); window.print(); }
+$('bPrint').onclick = () => CUR && printPages([CUR]);
+$('bPrintAll').onclick = () => printPages(sortedClasses());
+
+/* ---------- Mở trang ---------- */
+(async () => {
+  let tk = ''; try{ tk = sessionStorage.getItem('cd_tk') || ''; }catch(e){}
+  if(tk){ try{ await run('touchSession', tk); TOKEN = tk; $('ovPin').hidden = true; await start(); return; }catch(e){} }
+  $('pin').focus();
+})();
+</script>
+</body>
+</html>
