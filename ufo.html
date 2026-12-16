@@ -243,9 +243,13 @@ td.c,th.c{text-align:center}
 .kid:not(.lift) .kb,.dkid:not(.stay) .kb,.rk.run .kb,.runner.run .kb{display:none}
 .kid:not(.lift) .ksw,.dkid:not(.stay) .ksw,.rk.run .ksw,.runner.run .ksw{display:inline}
 .lf .ksw{transform:scaleX(-1)}
-.ks{animation:ksb .1s ease-in-out infinite alternate}
+.ks{animation:ksb .2s ease-in-out infinite alternate}
+.ks .rgLF,.ks .rgLB,.ks .rgAF,.ks .rgAB{transform-box:view-box;transform-origin:0 0;animation:rgSw .4s ease-in-out infinite alternate}
+.ks .rgLB,.ks .rgAF{animation-direction:alternate-reverse}
+.kid .ks .rgLF,.kid .ks .rgLB,.kid .ks .rgAF,.kid .ks .rgAB{animation-duration:.62s}
+@keyframes rgSw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
 .ks .rf1{animation:rfa .4s steps(1) infinite}.ks .rf3{animation:rfc .4s steps(1) infinite}
-.kid .ks{animation-duration:.15s}.kid .ks .rf1,.kid .ks .rf3{animation-duration:.6s}
+.kid .ks{animation-duration:.31s}.kid .ks .rf1,.kid .ks .rf3{animation-duration:.6s}
 @keyframes ksb{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 @keyframes rfa{0%{opacity:1}50%{opacity:0}}@keyframes rfc{0%{opacity:0}50%{opacity:1}}
 .rk .say.small{font-size:14px;top:-50px;border-width:2px}
@@ -1910,19 +1914,24 @@ function kidSVG(i){
   const u = c => `<use href="#kim${n}" clip-path="url(#${c})"${fl}/>`;
   return `<svg viewBox="0 0 60 92" aria-hidden="true" overflow="visible"><ellipse cx="30" cy="89.6" rx="14" ry="2.4" fill="#000" opacity=".22"/><g class="kb">${u('kcT')}<g class="lgL">${u('kcL')}</g><g class="lgR">${u('kcR')}</g></g><g class="ksw">${runSide(i)}</g></svg>`;
 }
-/* Dáng chạy nhìn nghiêng (2 tư thế thay phiên, mặt quay theo hướng chạy) */
-const RUNSP = {W:4860, H:116, R:[[0,133],[135,133],[270,133],[405,132],[539,132],[673,132],[807,134],[943,134],[1079,134],[1215,134],[1351,134],[1487,134],[1623,129],[1754,129],[1885,129],[2016,128],[2146,128],[2276,128],[2406,130],[2538,130],[2670,130],[2802,137],[2941,137],[3080,137],[3219,142],[3363,142],[3507,142],[3651,137],[3790,137],[3929,137],[4068,130],[4200,130],[4332,130],[4464,130],[4596,130],[4728,130]], src:"https://lh3.googleusercontent.com/d/1P3hiJrpus4LIrkGZ4EQ0kbj_gB1AnyLZ=w4860"};
-const RUNMAP = [8,0,2,6,5,10,1,3,7,9,0,4,6,11];   // nhân vật đứng thẳng -> nhân vật chạy cùng giới
+/* Dáng chạy nhìn nghiêng: nhân vật ghép từ các mảnh (thân, 2 tay, 2 chân, váy), máy tự đánh tay chân theo nhịp chạy */
+const RIG = {W:1794, H:146, src:"https://lh3.googleusercontent.com/d/1gU28HsfwLJD46lOimo5unTJ4thNwjNnC=w1794",
+  kids:[{"H":250.0,"cx":35.0,"T":[0,74,145,0,0],"AF":[77,33,115,10.0,88.3],"AB":[113,38,115,1.5,86.3],"LF":[154,47,120,14.5,130.0],"LB":[204,46,119,7.0,130.0]},{"H":248.0,"cx":54.5,"T":[253,91,142,0,0],"AF":[347,32,115,29.6,86.4],"AB":[382,38,115,20.6,84.4],"LF":[423,58,58,28.5,190.0],"LB":[484,56,58,21.5,190.0],"SK":[543,58,63,25.5,131.0]},{"H":251.0,"cx":40.0,"T":[604,81,146,0,0],"AF":[688,33,115,14.8,89.5],"AB":[724,38,115,6.3,87.5],"LF":[765,47,120,19.5,131.0],"LB":[815,46,119,12.0,131.0]},{"H":248.0,"cx":44.0,"T":[864,81,141,0,0],"AF":[948,33,115,19.4,85.8],"AB":[984,38,115,10.9,83.8],"LF":[1025,58,58,18.0,190.0],"LB":[1086,56,57,11.0,189.0],"SK":[1145,58,64,15.0,130.0]},{"H":247.0,"cx":33.0,"T":[1206,70,142,0,0],"AF":[1279,33,115,8.1,85.6],"AB":[1315,38,115,-0.4,83.6],"LF":[1356,47,120,12.5,127.0],"LB":[1406,46,119,5.0,127.0]},{"H":249.0,"cx":41.5,"T":[1455,78,143,0,0],"AF":[1536,33,115,16.2,86.7],"AB":[1572,38,115,7.8,84.7],"LF":[1613,58,58,15.5,191.0],"LB":[1674,56,58,8.5,191.0],"SK":[1733,58,63,12.5,132.0]}]};
+const RIGMAP = [1,0,3,2,4,5,0,3,2,5,4,1,0,3];   // nhân vật đứng thẳng -> nhân vật chạy cùng giới
 function runDefs(){
   if(document.getElementById('runDefs')) return;
   const d = document.createElement('div'); d.id = 'runDefs';
-  d.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="rsAtlas" href="${RUNSP.src}" x="0" y="0" width="${RUNSP.W}" height="${RUNSP.H}"/>${RUNSP.R.map(([x, w], j) => `<symbol id="rsf${j}" viewBox="${x} 0 ${w} ${RUNSP.H}"><use href="#rsAtlas"/></symbol>`).join('')}</defs></svg>`;
+  let sy = '';
+  RIG.kids.forEach((k, c) => ['T','AF','AB','LF','LB','SK'].forEach(nm => { if(k[nm]) sy += `<symbol id="rg${c}${nm}" viewBox="${k[nm][0]} 0 ${k[nm][1]} ${k[nm][2]}"><use href="#rgAtlas"/></symbol>`; }));
+  d.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="rgAtlas" href="${RIG.src}" x="0" y="0" width="${RIG.W}" height="${RIG.H}"/>${sy}</defs></svg>`;
   document.body.appendChild(d);
 }
 function runSide(i){
-  runDefs(); const c = RUNMAP[i % KIDIMG.length], h = 90;
-  const u = j => { const w = h * RUNSP.R[j][1] / RUNSP.H; return `<use class="rf${j % 3 + 1}" href="#rsf${j}" x="${(30 - w/2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${h}"/>`; };
-  return `<g class="ks">${u(c*3)}${u(c*3 + 2)}</g>`;
+  runDefs(); const c = RIGMAP[i % KIDIMG.length], k = RIG.kids[c], s = 90 / k.H;
+  /* mỗi mảnh xoay quanh khớp của nó (vai / hông): dời gốc toạ độ đến khớp rồi mới xoay */
+  const p = (nm, fy) => { const q = k[nm]; if(!q) return ''; const px = q[3] + q[1]/2, py = q[4] + q[2]*fy;
+    return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><g class="rg${nm}"><use href="#rg${c}${nm}" x="${(q[3]-px).toFixed(1)}" y="${(q[4]-py).toFixed(1)}" width="${q[1]}" height="${q[2]}"/></g></g>`; };
+  return `<g class="ks"><g transform="translate(${(30 - k.cx*s).toFixed(1)} ${(90 - k.H*s).toFixed(1)}) scale(${s.toFixed(4)})">${p('AB',.07)}${p('LB',.03)}${p('LF',.03)}${p('SK',0)}${p('T',0)}${p('AF',.07)}</g></g>`;
 }
 function kidSVG0(i){
   kidDefs();
