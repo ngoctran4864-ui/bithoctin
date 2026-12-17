@@ -125,6 +125,15 @@ h2{font-size:22px;margin:18px 0 8px;color:var(--soft)}
 .chip{background:var(--panel);border:3px solid var(--grape);border-radius:16px;padding:10px 14px;font-size:20px;font-weight:600;color:var(--ink);cursor:pointer}
 .hint{color:var(--soft);font-size:18px;margin:4px 0}
 /* Cây Táo Tri Thức */
+.cele{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(34,48,90,.45)}
+.cele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cele .box{position:relative;background:#fff;border:4px solid var(--sun);border-radius:28px;padding:24px 28px;text-align:center;max-width:420px;animation:celePop .5s ease-out}
+.cele .box img{width:170px;height:170px;object-fit:contain}
+.cele .box h3{margin:4px 0;font-size:30px;color:var(--mint)}
+.cele .box p{margin:4px 0 12px;font-size:19px;color:var(--ink)}
+.cele .box button{background:var(--grape);color:#fff;border:0;border-radius:16px;padding:12px 26px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+@keyframes celePop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cele .box{animation:none}}
 .tree{display:flex;gap:16px;align-items:center;background:linear-gradient(#E9F6FF,#F6FFF8);border:3px solid var(--line);border-radius:26px;padding:14px 18px;margin:10px 0 14px}
 .tree img.big{width:130px;height:130px;object-fit:contain;flex:none}
 .tree h3{margin:0;font-size:22px;color:var(--ink)}
@@ -4406,7 +4415,7 @@ function loadTree(){
 function drawTree(box){
   const t = TREE, g = t.giaiDoan;
   const conTuan = Math.max(0, t.tuanCan - t.soTuan);
-  const msg = t.raQua ? '🎉 Cây đã ra quả! Em nhận Giấy chứng nhận nhé.'
+  const msg = t.raQua ? '🎉 Cây đã ra quả! Em nhận Giấy vinh danh nhé.'
     : conTuan > 0 ? `Còn ${conTuan} tuần nữa${t.tiLe > t.tiLeCan ? ', giữ tỉ lệ đúng' : ', cố làm đúng'} trên ${t.tiLeCan}% là cây ra quả!`
     : `Em đủ tuần rồi! Cố làm đúng trên ${t.tiLeCan}% để cây ra quả nhé.`;
   box.innerHTML = `<div class="tree">
@@ -4416,18 +4425,48 @@ function drawTree(box){
       <div class="st">${[1,2,3,4,5].map(k => `<img src="img/cay-${k}.png" alt="${TREE_NAMES[k-1]}" title="${TREE_NAMES[k-1]}" class="${k<=g?'on':''}">`).join('')}</div>
       <div class="nums"><span>Tuần tham gia: <b>${t.soTuan}/${t.tuanCan}</b></span><span>Tỉ lệ đúng: <b>${t.tiLe}%</b> (cần trên ${t.tiLeCan}%)</span><span>💧 Giọt nước: <b>${t.dung}</b></span></div>
       <p class="msg">${msg}</p>
-      ${t.raQua ? '<button id="certBtn">📜 Nhận Giấy chứng nhận</button>' : ''}
+      ${t.raQua ? '<button id="certBtn">🏅 Nhận Giấy vinh danh</button>' : ''}
     </div></div>`;
   const cb = document.getElementById('certBtn'); if(cb) cb.onclick = showCert;
+  checkCele();
+}
+
+/* Hiệu ứng chúc mừng: khi cây lên giai đoạn mới so với lần trước em vào (ghi nhớ trên máy). */
+const CELE_TXT = {2:'Hạt đã nảy mầm rồi!', 3:'Cây non đang lớn nhanh!', 4:'Cây đã ra hoa thật đẹp!', 5:'Cây đã ra quả! Em được vinh danh!'};
+function checkCele(){
+  const t = TREE; if(!t) return;
+  const k = 'bt_tree_' + t.who; let old = 0;
+  try{ old = +localStorage.getItem(k) || 0; localStorage.setItem(k, t.giaiDoan); }catch(e){ return; }
+  if(old && t.giaiDoan > old) celebrate(t.giaiDoan);
+}
+function celebrate(g){
+  const d = document.createElement('div'); d.className = 'cele';
+  d.innerHTML = `<canvas></canvas><div class="box"><img src="img/cay-${g}.png" alt=""><h3>🎉 Chúc mừng em!</h3><p>${CELE_TXT[g] || 'Cây của em đã lớn thêm!'}</p><button>${g === 5 ? '🏅 Xem Giấy vinh danh' : 'Tiếp tục chăm cây'}</button></div>`;
+  document.body.appendChild(d);
+  const cv = d.querySelector('canvas'), cx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cols = ['#FFC83D','#20B97A','#F25C54','#6B4BD8','#4FB3FF'];
+  const ps = Array.from({length: still ? 0 : 160}, () => ({x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*.6, vx: (Math.random()-.5)*3, vy: 2 + Math.random()*4, r: Math.random()*6.28, vr: (Math.random()-.5)*.3, c: cols[Math.random()*5|0], w: 6 + Math.random()*8}));
+  let run = true, t0 = performance.now();
+  const frame = now => {
+    if(!run) return;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w/2, -p.w/4, p.w, p.w/2); cx.restore(); });
+    if(now - t0 < 4500) requestAnimationFrame(frame); else cx.clearRect(0, 0, cv.width, cv.height);
+  };
+  requestAnimationFrame(frame);
+  try{ if(S.soundOn && typeof beep === 'function') beep(true); }catch(e){}
+  d.querySelector('button').onclick = () => { run = false; d.remove(); if(g === 5) showCert(); };
 }
 function showCert(){
   ON_LIST = false; stopGame();
   const t = TREE, d = new Date();
   app.innerHTML = `<div class="cert">
     <div style="font-weight:800;letter-spacing:1px;color:var(--soft)">TRƯỜNG TIỂU HỌC NHU GIA · BÍT HỌC TIN</div>
-    <h1>GIẤY CHỨNG NHẬN</h1>
-    <div style="font-size:22px;font-weight:700">Hoàn thành “Cây Táo Tri Thức” năm học 2026–2027</div>
-    <div style="font-size:18px;color:var(--soft);margin-top:8px">Chứng nhận em</div>
+    <h1>GIẤY VINH DANH</h1>
+    <div style="font-size:22px;font-weight:700">Chăm sóc thành công “Cây Táo Tri Thức” năm học 2026–2027</div>
+    <div style="font-size:18px;color:var(--soft);margin-top:8px">Vinh danh em</div>
     <div class="nm">${esc(S.name)}</div>
     <div style="font-size:20px;font-weight:700">Lớp ${esc(S.cls)}</div>
     <img src="img/cay-5.png" alt="Cây Táo Tri Thức ra quả">
@@ -4435,7 +4474,7 @@ function showCert(){
     <p style="font-style:italic;text-align:right">Nhu Gia, ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFullYear()}</p>
     <div style="margin-top:14px;font-size:13px;color:var(--soft)">Bít Học Tin © 2026 Thạch Thị Ngọc Trân – Trường Tiểu học Nhu Gia</div>
   </div>
-  <button class="next" id="prt">🖨️ In / Lưu giấy chứng nhận</button>
+  <button class="next" id="prt">🖨️ In / Lưu giấy vinh danh</button>
   <button class="next ghost" id="bk">Quay lại</button>`;
   document.getElementById('prt').onclick = () => window.print();
   document.getElementById('bk').onclick = lessonList;
