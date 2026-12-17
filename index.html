@@ -144,7 +144,8 @@ h2{font-size:22px;margin:18px 0 8px;color:var(--soft)}
 .tree .msg{margin:6px 0 0;font-size:17px;font-weight:700;color:#8a4b00}
 .tree button{margin-top:8px;background:var(--mint);color:#fff;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
 .cert{max-width:940px;margin:0 auto;position:relative;aspect-ratio:4/3;container-type:inline-size;background:url(img/khung-vinh-danh.jpg) center/100% 100% no-repeat;color:var(--ink);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cert .rib{position:absolute;left:30%;right:30%;top:5.4%;height:7%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:4.1cqw;letter-spacing:.06em;text-shadow:0 2px 0 rgba(120,20,20,.35)}
+.cert .rib{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cert .rib text{fill:#fff;font-size:44px;font-weight:800;letter-spacing:3px;font-family:inherit;paint-order:stroke;stroke:rgba(120,20,20,.3);stroke-width:3px}
 .cert .in{position:absolute;left:13%;right:13%;top:17%;bottom:21%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw}
 .cert .sc{font-weight:800;letter-spacing:.05em;color:var(--soft);font-size:1.9cqw}
 .cert .ti{font-size:2.4cqw;font-weight:700}
@@ -158,7 +159,8 @@ h2{font-size:22px;margin:18px 0 8px;color:var(--soft)}
 .cert .cp{position:absolute;left:24%;right:62%;bottom:13.6%;font-size:1.25cqw;line-height:1.3;color:#5B6A93;text-align:left}
 .bdg{position:relative;display:inline-block}
 .bdg img{display:block;width:100%;height:auto}
-.bdg b{position:absolute;left:24%;right:24%;top:74%;height:12%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1em;text-shadow:0 1px 0 rgba(0,0,0,.3);white-space:nowrap}
+.bdg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bdg text{fill:#fff;font-size:31px;font-weight:800;font-family:inherit;paint-order:stroke;stroke:rgba(0,0,0,.22);stroke-width:2px;letter-spacing:.5px}
 .tree .hh{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:16px;color:var(--soft)}
 .tree .hh img{width:46px;height:46px;object-fit:contain}
 @media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%}}
@@ -4447,7 +4449,7 @@ function drawTree(box){
 
 /* Hiệu ứng chúc mừng: khi cây lên giai đoạn mới so với lần trước em vào (ghi nhớ trên máy). */
 const BADGE = {2:'img/huyhieu-2.png', 3:'img/huyhieu-3.png', 4:'img/huyhieu-4.png', 5:'img/huyhieu-5.png'};
-const badgeHTML = (g, px) => BADGE[g] ? `<span class="bdg" style="width:${px}px;font-size:${Math.round(px/9)}px"><img src="${BADGE[g]}" alt="Huy hiệu ${TREE_NAMES[g-1]}"><b>${TREE_NAMES[g-1]}</b></span>` : `<img src="img/cay-${g}.png" alt="" style="width:${px}px;height:${px}px;object-fit:contain">`;
+const badgeHTML = (g, px) => BADGE[g] ? `<span class="bdg" style="width:${px}px"><img src="${BADGE[g]}" alt="Huy hiệu ${TREE_NAMES[g-1]}"><svg viewBox="0 0 360 360" aria-hidden="true"><path id="bp${g}" d="M70 306 Q180 266 290 306" fill="none"/><text><textPath href="#bp${g}" startOffset="50%" text-anchor="middle">${g === 2 ? 'Nảy mầm' : TREE_NAMES[g-1]}</textPath></text></svg></span>` : `<img src="img/cay-${g}.png" alt="" style="width:${px}px;height:${px}px;object-fit:contain">`;
 const CELE_TXT = {2:'Hạt đã nảy mầm rồi!', 3:'Cây non đang lớn nhanh!', 4:'Cây đã ra hoa thật đẹp!', 5:'Cây đã ra quả! Em được vinh danh!'};
 function checkCele(){
   const t = TREE; if(!t) return;
@@ -4479,7 +4481,7 @@ function showCert(){
   ON_LIST = false; stopGame();
   const t = TREE, d = new Date();
   app.innerHTML = `<div class="cert">
-    <div class="rib">GIẤY VINH DANH</div>
+    <svg class="rib" viewBox="0 0 1152 864" aria-label="Giấy vinh danh"><path id="ribPath" d="M300 119 Q577 63 854 119" fill="none"/><text><textPath href="#ribPath" startOffset="50%" text-anchor="middle">GIẤY VINH DANH</textPath></text></svg>
     <div class="in">
       <div class="sc">TRƯỜNG TIỂU HỌC NHU GIA · BÍT HỌC TIN</div>
       <div class="ti">Chăm sóc thành công “Cây Táo Tri Thức” <span style="white-space:nowrap">năm học 2026–2027</span></div>
