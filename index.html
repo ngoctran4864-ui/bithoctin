@@ -128,7 +128,6 @@ h2{font-size:22px;margin:18px 0 8px;color:var(--soft)}
 .cele{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(34,48,90,.45)}
 .cele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cele .box{position:relative;background:#fff;border:4px solid var(--sun);border-radius:28px;padding:24px 28px;text-align:center;max-width:420px;animation:celePop .5s ease-out}
-.cele .box img{width:170px;height:170px;object-fit:contain}
 .cele .box h3{margin:4px 0;font-size:30px;color:var(--mint)}
 .cele .box p{margin:4px 0 12px;font-size:19px;color:var(--ink)}
 .cele .box button{background:var(--grape);color:#fff;border:0;border-radius:16px;padding:12px 26px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
@@ -144,10 +143,24 @@ h2{font-size:22px;margin:18px 0 8px;color:var(--soft)}
 .tree .nums b{color:var(--ink);font-size:20px}
 .tree .msg{margin:6px 0 0;font-size:17px;font-weight:700;color:#8a4b00}
 .tree button{margin-top:8px;background:var(--mint);color:#fff;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
-.cert{max-width:900px;margin:0 auto;background:#FFFDF6;border:10px solid var(--mint);outline:3px solid var(--sun);outline-offset:-22px;border-radius:14px;padding:44px 48px;text-align:center;color:var(--ink)}
-.cert h1{margin:6px 0;font-size:46px;color:var(--mint)}
-.cert .nm{font-size:38px;font-weight:800;margin:4px 0}
-.cert img{width:120px;height:120px;object-fit:contain}
+.cert{max-width:940px;margin:0 auto;position:relative;aspect-ratio:4/3;container-type:inline-size;background:url(img/khung-vinh-danh.jpg) center/100% 100% no-repeat;color:var(--ink);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert .rib{position:absolute;left:30%;right:30%;top:5.4%;height:7%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:4.1cqw;letter-spacing:.06em;text-shadow:0 2px 0 rgba(120,20,20,.35)}
+.cert .in{position:absolute;left:13%;right:13%;top:17%;bottom:21%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw}
+.cert .sc{font-weight:800;letter-spacing:.05em;color:var(--soft);font-size:1.9cqw}
+.cert .ti{font-size:2.4cqw;font-weight:700}
+.cert .lb{font-size:2cqw;color:var(--soft)}
+.cert .nm{font-size:5.2cqw;font-weight:800;color:#1F7A4D;line-height:1.1}
+.cert .cl{font-size:2.4cqw;font-weight:700}
+.cert .cr{display:flex;align-items:center;gap:2cqw;text-align:left}
+.cert .cr img{width:13cqw;height:13cqw;object-fit:contain;flex:none}
+.cert .cr p{margin:0;font-size:2.1cqw;line-height:1.45;max-width:46cqw}
+.cert .dt{font-style:italic;font-size:2cqw;align-self:flex-end}
+.cert .cp{position:absolute;left:24%;right:62%;bottom:13.6%;font-size:1.25cqw;line-height:1.3;color:#5B6A93;text-align:left}
+.bdg{position:relative;display:inline-block}
+.bdg img{display:block;width:100%;height:auto}
+.bdg b{position:absolute;left:24%;right:24%;top:74%;height:12%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1em;text-shadow:0 1px 0 rgba(0,0,0,.3);white-space:nowrap}
+.tree .hh{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:16px;color:var(--soft)}
+.tree .hh img{width:46px;height:46px;object-fit:contain}
 @media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%}}
 @media (max-width:560px){.tree{flex-direction:column;text-align:center}.tree .st,.tree .nums{justify-content:center}}
 
@@ -4424,6 +4437,7 @@ function drawTree(box){
       <h3>🍎 Cây Táo Tri Thức của em · ${TREE_NAMES[g-1]}</h3>
       <div class="st">${[1,2,3,4,5].map(k => `<img src="img/cay-${k}.png" alt="${TREE_NAMES[k-1]}" title="${TREE_NAMES[k-1]}" class="${k<=g?'on':''}">`).join('')}</div>
       <div class="nums"><span>Tuần tham gia: <b>${t.soTuan}/${t.tuanCan}</b></span><span>Tỉ lệ đúng: <b>${t.tiLe}%</b> (cần trên ${t.tiLeCan}%)</span><span>💧 Giọt nước: <b>${t.dung}</b></span></div>
+      ${g >= 2 ? `<div class="hh">Huy hiệu: ${[2,3,4,5].filter(k => k <= g).map(k => `<img src="${BADGE[k]}" alt="Huy hiệu ${TREE_NAMES[k-1]}" title="${TREE_NAMES[k-1]}">`).join('')}</div>` : ''}
       <p class="msg">${msg}</p>
       ${t.raQua ? '<button id="certBtn">🏅 Nhận Giấy vinh danh</button>' : ''}
     </div></div>`;
@@ -4432,6 +4446,8 @@ function drawTree(box){
 }
 
 /* Hiệu ứng chúc mừng: khi cây lên giai đoạn mới so với lần trước em vào (ghi nhớ trên máy). */
+const BADGE = {2:'img/huyhieu-2.png', 3:'img/huyhieu-3.png', 4:'img/huyhieu-4.png', 5:'img/huyhieu-5.png'};
+const badgeHTML = (g, px) => BADGE[g] ? `<span class="bdg" style="width:${px}px;font-size:${Math.round(px/9)}px"><img src="${BADGE[g]}" alt="Huy hiệu ${TREE_NAMES[g-1]}"><b>${TREE_NAMES[g-1]}</b></span>` : `<img src="img/cay-${g}.png" alt="" style="width:${px}px;height:${px}px;object-fit:contain">`;
 const CELE_TXT = {2:'Hạt đã nảy mầm rồi!', 3:'Cây non đang lớn nhanh!', 4:'Cây đã ra hoa thật đẹp!', 5:'Cây đã ra quả! Em được vinh danh!'};
 function checkCele(){
   const t = TREE; if(!t) return;
@@ -4441,7 +4457,7 @@ function checkCele(){
 }
 function celebrate(g){
   const d = document.createElement('div'); d.className = 'cele';
-  d.innerHTML = `<canvas></canvas><div class="box"><img src="img/cay-${g}.png" alt=""><h3>🎉 Chúc mừng em!</h3><p>${CELE_TXT[g] || 'Cây của em đã lớn thêm!'}</p><button>${g === 5 ? '🏅 Xem Giấy vinh danh' : 'Tiếp tục chăm cây'}</button></div>`;
+  d.innerHTML = `<canvas></canvas><div class="box">${badgeHTML(g, 190)}<h3>🎉 Chúc mừng em!</h3><p>${CELE_TXT[g] || 'Cây của em đã lớn thêm!'}</p><button>${g === 5 ? '🏅 Xem Giấy vinh danh' : 'Tiếp tục chăm cây'}</button></div>`;
   document.body.appendChild(d);
   const cv = d.querySelector('canvas'), cx = cv.getContext('2d');
   cv.width = innerWidth; cv.height = innerHeight;
@@ -4463,16 +4479,17 @@ function showCert(){
   ON_LIST = false; stopGame();
   const t = TREE, d = new Date();
   app.innerHTML = `<div class="cert">
-    <div style="font-weight:800;letter-spacing:1px;color:var(--soft)">TRƯỜNG TIỂU HỌC NHU GIA · BÍT HỌC TIN</div>
-    <h1>GIẤY VINH DANH</h1>
-    <div style="font-size:22px;font-weight:700">Chăm sóc thành công “Cây Táo Tri Thức” năm học 2026–2027</div>
-    <div style="font-size:18px;color:var(--soft);margin-top:8px">Vinh danh em</div>
-    <div class="nm">${esc(S.name)}</div>
-    <div style="font-size:20px;font-weight:700">Lớp ${esc(S.cls)}</div>
-    <img src="img/cay-5.png" alt="Cây Táo Tri Thức ra quả">
-    <p style="font-size:18px">Đã luyện tập đều đặn <b>${t.soTuan} tuần</b> với tỉ lệ làm đúng <b>${t.tiLe}%</b>, chăm sóc Cây Táo Tri Thức đến mùa thu hoạch.</p>
-    <p style="font-style:italic;text-align:right">Nhu Gia, ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFullYear()}</p>
-    <div style="margin-top:14px;font-size:13px;color:var(--soft)">Bít Học Tin © 2026 Thạch Thị Ngọc Trân – Trường Tiểu học Nhu Gia</div>
+    <div class="rib">GIẤY VINH DANH</div>
+    <div class="in">
+      <div class="sc">TRƯỜNG TIỂU HỌC NHU GIA · BÍT HỌC TIN</div>
+      <div class="ti">Chăm sóc thành công “Cây Táo Tri Thức” <span style="white-space:nowrap">năm học 2026–2027</span></div>
+      <div class="lb">Vinh danh em</div>
+      <div class="nm">${esc(S.name)}</div>
+      <div class="cl">Lớp ${esc(S.cls)}</div>
+      <div class="cr"><img src="${BADGE[5]}" alt="Huy hiệu Ra quả"><p>Đã luyện tập đều đặn <b>${t.soTuan} tuần</b> với tỉ lệ làm đúng <b>${t.tiLe}%</b>, chăm sóc Cây Táo Tri Thức đến mùa thu hoạch.</p></div>
+      <div class="dt">Nhu Gia, ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFullYear()}</div>
+    </div>
+    <div class="cp">Bít Học Tin © 2026<br>Thạch Thị Ngọc Trân – TH Nhu Gia</div>
   </div>
   <button class="next" id="prt">🖨️ In / Lưu giấy vinh danh</button>
   <button class="next ghost" id="bk">Quay lại</button>`;
