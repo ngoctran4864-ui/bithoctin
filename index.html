@@ -119,6 +119,24 @@ h2{font-size:22px;margin:18px 0 8px;color:var(--soft)}
 .pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .chip{background:var(--panel);border:3px solid var(--grape);border-radius:16px;padding:10px 14px;font-size:20px;font-weight:600;color:var(--ink);cursor:pointer}
 .hint{color:var(--soft);font-size:18px;margin:4px 0}
+/* Cây Táo Tri Thức */
+.tree{display:flex;gap:16px;align-items:center;background:linear-gradient(#E9F6FF,#F6FFF8);border:3px solid var(--line);border-radius:26px;padding:14px 18px;margin:10px 0 14px}
+.tree img.big{width:130px;height:130px;object-fit:contain;flex:none}
+.tree h3{margin:0;font-size:22px;color:var(--ink)}
+.tree .st{display:flex;gap:4px;margin:6px 0}
+.tree .st img{width:34px;height:34px;object-fit:contain;opacity:.35}
+.tree .st img.on{opacity:1}
+.tree .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:17px;color:var(--soft)}
+.tree .nums b{color:var(--ink);font-size:20px}
+.tree .msg{margin:6px 0 0;font-size:17px;font-weight:700;color:#8a4b00}
+.tree button{margin-top:8px;background:var(--mint);color:#fff;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.cert{max-width:900px;margin:0 auto;background:#FFFDF6;border:10px solid var(--mint);outline:3px solid var(--sun);outline-offset:-22px;border-radius:14px;padding:44px 48px;text-align:center;color:var(--ink)}
+.cert h1{margin:6px 0;font-size:46px;color:var(--mint)}
+.cert .nm{font-size:38px;font-weight:800;margin:4px 0}
+.cert img{width:120px;height:120px;object-fit:contain}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%}}
+@media (max-width:560px){.tree{flex-direction:column;text-align:center}.tree .st,.tree .nums{justify-content:center}}
+
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .tf button{border:0;border-radius:20px;padding:16px;font-size:26px;font-weight:800;color:#fff;cursor:pointer}
 .tf .t{background:var(--mint)} .tf .f{background:var(--coral)}
@@ -3955,13 +3973,14 @@ function lessonList(){
     const ls = list.filter(l=>l.hk===hk);
     return ls.length ? `<h2>${label}</h2><div class="lessons">${ls.map(row).join('')}</div>` : '';
   };
-  app.innerHTML = `${WEEK!==null?`<p class="hint" style="text-align:center">📅 Tuần học thứ <b>${WEEK}</b> – em làm được các bài đã học.</p>`:''}${gamesMenu()}<h2>📚 Bài tập</h2><div class="tabs">${['3','4','5'].map(g=>`<button class="tab ${g===S.grade?'on':''}" data-g="${g}">Khối ${g}</button>`).join('')}</div>
+  app.innerHTML = `${WEEK!==null?`<p class="hint" style="text-align:center">📅 Tuần học thứ <b>${WEEK}</b> – em làm được các bài đã học.</p>`:''}<div id="treeBox"></div>${gamesMenu()}<h2>📚 Bài tập</h2><div class="tabs">${['3','4','5'].map(g=>`<button class="tab ${g===S.grade?'on':''}" data-g="${g}">Khối ${g}</button>`).join('')}</div>
     ${sec(1,'Học kì I')}${sec(2,'Học kì II')}
     <button class="next ghost" id="chg">Đổi tên, lớp</button>`;
   app.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.grade=t.dataset.g;lessonList()});
   app.querySelectorAll('.lesson:not([disabled])').forEach(b=>b.onclick=()=>startLesson(list.find(l=>l.id===b.dataset.id)));
   document.getElementById('chg').onclick=login;
   bindGames();
+  loadTree();
 }
 
 /* ---------- Làm bài ---------- */
@@ -4359,6 +4378,61 @@ function flushPending(){
     google.script.run.withSuccessHandler(res => { if(res === true || (res && (res.ok || res.dup))) queueRemove(rec.rid); })
       .withFailureHandler(() => {}).saveResult(Object.assign({}, rec, {force:false}));
   });
+}
+
+
+/* ---------- Cây Táo Tri Thức ----------
+   Lấy số tuần tham gia và tỉ lệ đúng của em từ máy chủ riêng (dự án Apps Script "Cây Táo Tri Thức"),
+   máy chủ chỉ ĐỌC trang KetQua. Chưa dán địa chỉ máy chủ thì khung cây tự ẩn. */
+const TREE_API = '';   // <-- dán địa chỉ /exec của dự án Cây Táo Tri Thức vào đây
+const TREE_NAMES = ['Hạt', 'Mầm', 'Cây non', 'Ra hoa', 'Ra quả'];
+let TREE = null;
+function loadTree(){
+  const box = document.getElementById('treeBox');
+  if(!box || !TREE_API || !S.name) return;
+  const who = S.cls + '|' + S.name;
+  if(TREE && TREE.who === who) return drawTree(box);
+  box.innerHTML = '<div class="tree"><p class="hint">🌱 Đang xem Cây Táo Tri Thức của em…</p></div>';
+  fetch(TREE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:'getTree', args:[S.cls, S.name]})})
+    .then(r => r.json())
+    .then(r => { if(!r || !r.ok) throw 0; TREE = Object.assign({who}, r.v); const b = document.getElementById('treeBox'); if(b) drawTree(b); })
+    .catch(() => { const b = document.getElementById('treeBox'); if(b) b.innerHTML = ''; });
+}
+function drawTree(box){
+  const t = TREE, g = t.giaiDoan;
+  const conTuan = Math.max(0, t.tuanCan - t.soTuan);
+  const msg = t.raQua ? '🎉 Cây đã ra quả! Em nhận Giấy chứng nhận nhé.'
+    : conTuan > 0 ? `Còn ${conTuan} tuần nữa${t.tiLe > t.tiLeCan ? ', giữ tỉ lệ đúng' : ', cố làm đúng'} trên ${t.tiLeCan}% là cây ra quả!`
+    : `Em đủ tuần rồi! Cố làm đúng trên ${t.tiLeCan}% để cây ra quả nhé.`;
+  box.innerHTML = `<div class="tree">
+    <img class="big" src="img/cay-${g}.png" alt="Cây Táo Tri Thức: ${TREE_NAMES[g-1]}">
+    <div>
+      <h3>🍎 Cây Táo Tri Thức của em · ${TREE_NAMES[g-1]}</h3>
+      <div class="st">${[1,2,3,4,5].map(k => `<img src="img/cay-${k}.png" alt="${TREE_NAMES[k-1]}" title="${TREE_NAMES[k-1]}" class="${k<=g?'on':''}">`).join('')}</div>
+      <div class="nums"><span>Tuần tham gia: <b>${t.soTuan}/${t.tuanCan}</b></span><span>Tỉ lệ đúng: <b>${t.tiLe}%</b> (cần trên ${t.tiLeCan}%)</span><span>💧 Giọt nước: <b>${t.dung}</b></span></div>
+      <p class="msg">${msg}</p>
+      ${t.raQua ? '<button id="certBtn">📜 Nhận Giấy chứng nhận</button>' : ''}
+    </div></div>`;
+  const cb = document.getElementById('certBtn'); if(cb) cb.onclick = showCert;
+}
+function showCert(){
+  ON_LIST = false; stopGame();
+  const t = TREE, d = new Date();
+  app.innerHTML = `<div class="cert">
+    <div style="font-weight:800;letter-spacing:1px;color:var(--soft)">TRƯỜNG TIỂU HỌC NHU GIA · BÍT HỌC TIN</div>
+    <h1>GIẤY CHỨNG NHẬN</h1>
+    <div style="font-size:22px;font-weight:700">Hoàn thành “Cây Táo Tri Thức” năm học 2026–2027</div>
+    <div style="font-size:18px;color:var(--soft);margin-top:8px">Chứng nhận em</div>
+    <div class="nm">${esc(S.name)}</div>
+    <div style="font-size:20px;font-weight:700">Lớp ${esc(S.cls)}</div>
+    <img src="img/cay-5.png" alt="Cây Táo Tri Thức ra quả">
+    <p style="font-size:18px">Đã luyện tập đều đặn <b>${t.soTuan} tuần</b> với tỉ lệ làm đúng <b>${t.tiLe}%</b>, chăm sóc Cây Táo Tri Thức đến mùa thu hoạch.</p>
+    <p style="font-style:italic;text-align:right">Nhu Gia, ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFullYear()}</p>
+  </div>
+  <button class="next" id="prt">🖨️ In / Lưu giấy chứng nhận</button>
+  <button class="next ghost" id="bk">Quay lại</button>`;
+  document.getElementById('prt').onclick = () => window.print();
+  document.getElementById('bk').onclick = lessonList;
 }
 
 document.getElementById('homeBtn').onclick=()=>{ S.name ? lessonList() : login() };
