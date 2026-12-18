@@ -3988,6 +3988,9 @@ function lessonList(){
   ON_LIST = true;
   stopGame();
   if(!SET_READY){ app.innerHTML='<div class="card" style="text-align:center">⏳ Đang tải danh sách bài…</div>'; return; }
+  /* Học sinh chỉ làm bài tập của khối mình: khối lấy từ số đầu của tên lớp (4A1 → khối 4). */
+  MY_G = /^[345]/.test(S.cls||'') ? S.cls[0] : '';
+  if(MY_G) S.grade = MY_G;
   const list = LESSONS[S.grade]||[];
   const row = l => {
     const has = Array.isArray(l.items) && l.items.length;
@@ -4002,10 +4005,10 @@ function lessonList(){
     const ls = list.filter(l=>l.hk===hk);
     return ls.length ? `<h2>${label}</h2><div class="lessons">${ls.map(row).join('')}</div>` : '';
   };
-  app.innerHTML = `${WEEK!==null?`<p class="hint" style="text-align:center">📅 Tuần học thứ <b>${WEEK}</b> – em làm được các bài đã học.</p>`:''}<div id="treeBox"></div>${gamesMenu()}<h2>📚 Bài tập</h2><div class="tabs">${['3','4','5'].map(g=>`<button class="tab ${g===S.grade?'on':''}" data-g="${g}">Khối ${g}</button>`).join('')}</div>
+  app.innerHTML = `${WEEK!==null?`<p class="hint" style="text-align:center">📅 Tuần học thứ <b>${WEEK}</b> – em làm được các bài đã học.</p>`:''}<div id="treeBox"></div>${gamesMenu()}<h2>📚 Bài tập</h2><div class="tabs">${['3','4','5'].map(g=>`<button class="tab ${g===S.grade?'on':''}" data-g="${g}"${MY_G && g!==MY_G?' disabled title="Em chỉ làm bài tập của khối mình" style="opacity:.35;cursor:not-allowed"':''}>Khối ${g}</button>`).join('')}</div>
     ${sec(1,'Học kì I')}${sec(2,'Học kì II')}
     <button class="next ghost" id="chg">Đổi tên, lớp</button>`;
-  app.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.grade=t.dataset.g;lessonList()});
+  app.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.disabled)return;S.grade=t.dataset.g;lessonList()});
   app.querySelectorAll('.lesson:not([disabled])').forEach(b=>b.onclick=()=>startLesson(list.find(l=>l.id===b.dataset.id)));
   document.getElementById('chg').onclick=login;
   bindGames();
@@ -4416,6 +4419,7 @@ function flushPending(){
 const TREE_API = 'https://script.google.com/macros/s/AKfycbyseelXMVM2z_IYXlEIMAwfRd5MbbIfZSsJC-OcHAsusdAjaSu23YtqnTFdR_pOHbtb/exec';   // <-- dán địa chỉ /exec của dự án Cây Táo Tri Thức vào đây
 const TREE_NAMES = ['Hạt', 'Mầm', 'Cây non', 'Ra hoa', 'Ra quả'];
 let TREE = null;
+var MY_G = '';
 function loadTree(){
   const box = document.getElementById('treeBox');
   if(!box || !TREE_API || !S.name) return;
