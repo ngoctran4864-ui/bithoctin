@@ -4423,9 +4423,9 @@ function loadTree(){
   if(TREE && TREE.who === who) return drawTree(box);
   box.innerHTML = '<div class="tree"><p class="hint">🌱 Đang xem Cây Táo Tri Thức của em…</p></div>';
   fetch(TREE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:'getTree', args:[S.cls, S.name]})})
-    .then(r => r.json())
-    .then(r => { if(!r || !r.ok) throw 0; TREE = Object.assign({who}, r.v); const b = document.getElementById('treeBox'); if(b) drawTree(b); })
-    .catch(() => { const b = document.getElementById('treeBox'); if(b) b.innerHTML = ''; });
+    .then(r => r.text())
+    .then(x => { let r; try{ r = JSON.parse(x); }catch(e){ throw new Error('Máy chủ trả về: ' + x.slice(0, 160)); } if(!r || !r.ok) throw new Error((r && r.e) || 'lỗi'); TREE = Object.assign({who}, r.v); const b = document.getElementById('treeBox'); if(b) drawTree(b); })
+    .catch(err => { console.warn('Cây Táo Tri Thức:', err); const b = document.getElementById('treeBox'); if(b) b.innerHTML = /[?&]kiemtra=1/.test(location.search) ? '<p class="hint">Cây: ' + esc(String(err && err.message || err)) + '</p>' : ''; });
 }
 function drawTree(box){
   const t = TREE, g = t.giaiDoan;
