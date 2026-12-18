@@ -4438,7 +4438,7 @@ function drawTree(box){
     <div>
       <h3>🍎 Cây Táo Tri Thức của em · ${TREE_NAMES[g-1]}</h3>
       <div class="st">${[1,2,3,4,5].map(k => `<img src="img/cay-${k}.png" alt="${TREE_NAMES[k-1]}" title="${TREE_NAMES[k-1]}" class="${k<=g?'on':''}">`).join('')}</div>
-      <div class="nums"><span>Tuần tham gia: <b>${t.soTuan}/${t.tuanCan}</b></span><span>Tỉ lệ đúng: <b>${t.tiLe}%</b> (cần trên ${t.tiLeCan}%)</span><span>💧 Giọt nước: <b>${t.dung}</b></span></div>
+      <div class="nums"><span>Tuần tham gia: <b>${t.soTuan}/${t.tuanCan}</b></span><span>Tỉ lệ đúng: ${t.tong ? `<b>${t.tiLe}%</b>` : '<b>chưa làm bài tập</b>'} (cần trên ${t.tiLeCan}%)</span><span>💧 Giọt nước: <b>${t.dung}</b></span></div>
       ${g >= 2 ? `<div class="hh">Huy hiệu: ${[2,3,4,5].filter(k => k <= g).map(k => `<img src="${BADGE[k]}" alt="Huy hiệu ${TREE_NAMES[k-1]}" title="${TREE_NAMES[k-1]}">`).join('')}</div>` : ''}
       <p class="msg">${msg}</p>
       ${t.raQua ? '<button id="certBtn">🏅 Nhận Giấy vinh danh</button>' : ''}
