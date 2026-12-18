@@ -3914,6 +3914,7 @@ try{
     .withFailureHandler(() => { CLS_NAMES = []; if(LOGIN_ON) login(); }).getClassNames();
   else CLS_NAMES = [];
 }catch(e){ CLS_NAMES = []; }
+const CAMPUS = {chinh:{name:'Điểm trường chính', letters:'AD'}, ph1:{name:'Phân hiệu 1', letters:'BFG'}, ph2:{name:'Phân hiệu 2', letters:'CE'}};
 function loginTop(){
   return `<a class="tbtn" href="${esc(EXEC_URL)}?trang=ufo" target="_top">🛸 Khảo bài gọi tên <small>Dành cho giáo viên</small></a><section class="hero">${robot('happy')}
     <h1>Bít Học Tin</h1><p><b>Cùng Bạn Bít khám phá thế giới số</b></p></section>`;
@@ -3926,10 +3927,28 @@ function login(){
     setTimeout(() => { if(LOGIN_ON && CLS_NAMES === null){ CLS_NAMES = []; login(); } }, 12000);
     return;
   }
-  const clsOf = g => CLS_NAMES.filter(c => c[0] === g);
-  if(!LG.grade){ const sv = LS_get('bt_lop'); if(sv && CLS_NAMES.includes(sv)){ LG.grade = sv[0]; LG.cls = sv; } }
+  /* Điểm trường: chữ cái sau số khối của tên lớp (4A1 → A). Mỗi máy nhớ điểm trường của mình,
+     hoặc giáo viên gửi link có ?diem=chinh | ph1 | ph2 cho từng phòng máy. */
+  const campusOf = c => { const L = String(c).replace(/^\d+/, '')[0] || ''; return Object.keys(CAMPUS).find(k => CAMPUS[k].letters.includes(L)) || 'chinh'; };
+  const campuses = Object.keys(CAMPUS).filter(k => CLS_NAMES.some(c => campusOf(c) === k));
+  if(!LG.campus){
+    const q = (location.search.match(/[?&]diem=([a-z0-9]+)/) || [])[1];
+    const sv = LS_get('bt_lop');
+    LG.campus = (q && CAMPUS[q]) ? q : (LS_get('bt_diem') || (sv && CLS_NAMES.includes(sv) ? campusOf(sv) : ''));
+    if(!campuses.includes(LG.campus)) LG.campus = campuses.length === 1 ? campuses[0] : '';
+  }
+  if(!LG.campus){
+    let h = loginTop() + '<div class="card" style="margin-top:16px"><label>Em học ở điểm trường nào?</label><div class="pickrow">'
+      + campuses.map(k => `<button class="pk2" data-k="${k}">🏫 ${CAMPUS[k].name}</button>`).join('') + '</div></div>';
+    app.innerHTML = h;
+    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { LG.campus = b.dataset.k; LS_set('bt_diem', LG.campus); LG.grade = null; LG.cls = null; login(); });
+    return;
+  }
+  const clsOf = g => CLS_NAMES.filter(c => c[0] === g && campusOf(c) === LG.campus);
+  if(!LG.grade){ const sv = LS_get('bt_lop'); if(sv && CLS_NAMES.includes(sv) && campusOf(sv) === LG.campus){ LG.grade = sv[0]; LG.cls = sv; } }
   const grades = ['3','4','5'].filter(g => clsOf(g).length);
   let html = loginTop() + '<div class="card" style="margin-top:16px">';
+  if(campuses.length > 1) html += `<p class="hint" style="margin:0 0 8px">📍 ${CAMPUS[LG.campus].name} · <a href="#" id="chgCampus">đổi điểm trường</a></p>`;
   html += `<label>1. Em học khối nào?</label><div class="pickrow">${grades.map(g => `<button class="pk2 ${LG.grade===g?'on':''}" data-g="${g}">Khối ${g}</button>`).join('')}</div>`;
   if(LG.grade) html += `<label>2. Em học lớp nào?</label><div class="pickrow">${clsOf(LG.grade).map(c => `<button class="pk2 ${LG.cls===c?'on':''}" data-c="${esc(c)}">Lớp ${esc(c)}</button>`).join('')}</div>`;
   if(LG.cls) html += `<label for="sname">3. Chọn tên của em</label><input type="text" id="sname" autocomplete="off" placeholder="Gõ vài chữ trong tên để tìm nhanh…"><div class="namelist" id="nlist">⏳ Đang tải danh sách…</div>`;
@@ -3938,6 +3957,7 @@ function login(){
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { LG.grade = b.dataset.g; LG.cls = null; login(); });
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { LG.cls = b.dataset.c; LS_set('bt_lop', LG.cls); login(); });
   document.getElementById('manual').onclick = () => { LG.manual = true; login(); };
+  const cc = document.getElementById('chgCampus'); if(cc) cc.onclick = e => { e.preventDefault(); LG.campus = ''; LS_set('bt_diem', ''); LG.grade = null; LG.cls = null; login(); };
   if(!LG.cls) return;
   const lop = LG.cls;
   const draw = () => {
