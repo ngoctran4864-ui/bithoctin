@@ -1913,8 +1913,24 @@ function kidDefs2(){
   document.body.appendChild(d);
 }
 /* Nhân vật: thân trên đứng yên, 2 chân tách riêng để bước đi */
+/* Giới tính học sinh: lấy từ trang GioiTinh (danh sách của trường) qua máy chủ Cây Táo Tri Thức.
+   Nhân vật số chẵn là bạn nữ, số lẻ là bạn nam; nếu sai giới thì đổi sang nhân vật kề bên cùng cặp. */
+const TREE_API = 'https://script.google.com/macros/s/AKfycbyseelXMVM2z_IYXlEIMAwfRd5MbbIfZSsJC-OcHAsusdAjaSu23YtqnTFdR_pOHbtb/exec';
+let GENDER = LS.get('ufo_gender', {});
+const gKey = (lop, nm) => String(lop||'').replace(/[\s\/.\-]/g,'').toUpperCase() + '|' + String(nm||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+function isGirl(nm){
+  const g = GENDER[gKey(CUR, nm)];
+  if(g) return g === 'Nữ';
+  if(/(^|\s)thị(\s|$)/i.test(String(nm||'').normalize('NFC'))) return true;
+  return null;
+}
+function loadGenders(){
+  fetch(TREE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:'getGenders'})})
+    .then(r => r.json()).then(r => { if(r && r.ok && r.v){ GENDER = r.v; LS.set('ufo_gender', GENDER); try{ buildKids(); }catch(e){} } }).catch(() => {});
+}
 function kidSVG(i){
   kidDefs2();
+  { const g = isGirl((CLASSES[CUR] || [])[i]); if(g !== null && ((i % KIDIMG.length) % 2 === 0) !== g) i = i ^ 1; }
   const n = i % KIDIMG.length, fl = Math.floor(i / KIDIMG.length) % 2 === 1 ? ' transform="translate(60 0) scale(-1 1)"' : '';
   const u = c => `<use href="#kim${n}" clip-path="url(#${c})"${fl}/>`;
   return `<svg viewBox="0 0 60 92" aria-hidden="true" overflow="visible"><ellipse cx="30" cy="89.6" rx="14" ry="2.4" fill="#000" opacity=".22"/><g class="kb">${u('kcT')}<g class="lgL">${u('kcL')}</g><g class="lgR">${u('kcR')}</g></g><g class="ksw">${runSide(i)}</g></svg>`;
@@ -3426,6 +3442,7 @@ function startApp(){
   if(!CLASSES[CUR]) CUR = Object.keys(CLASSES)[0] || '';
   fillLessons(); fillClassSelects();
   requestAnimationFrame(() => { buildKids(); setMode(OPT.mode || 'ufo'); });
+  loadGenders();
   if(SRV){
     google.script.run.withSuccessHandler(r => {
       if(r && r.week != null){ OPENW = r.week; OPENM = r.open || {}; DATA = buildData(); fillLessons(); toast(`📅 Tuần học thứ ${OPENW}: chỉ hỏi các bài đã học`); }
